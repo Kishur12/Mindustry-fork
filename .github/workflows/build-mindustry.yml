@@ -1,7 +1,7 @@
 name: Build Mindustry Windows EXE
 
 on:
-  workflow_dispatch: # Allows you to click a button to manually start the build
+  workflow_dispatch:
 
 jobs:
   build:
@@ -21,13 +21,20 @@ jobs:
       run: git update-index --chmod=+x gradlew
       shell: bash
 
-    # Compiles Mindustry using its specific build configurations
-    - name: Build Windows Packaged Distribution
+    # 1. Compiles the Mindustry JAR file
+    - name: Build JAR
       run: ./gradlew desktop:dist
       shell: bash
 
-    - name: Find and Upload Executable
+    # 2. Uses Java's jpackage tool to wrap the JAR and a mini-runtime into a Windows EXE installer
+    - name: Package into Windows EXE
+      run: |
+        jpackage --type exe --dest dist --name "Mindustry-Game" --input desktop/build/libs/ --main-jar Mindustry.jar
+      shell: bash
+
+    # 3. Uploads the actual installer EXE file
+    - name: Upload Installer EXE
       uses: actions/upload-artifact@v4
       with:
-        name: Mindustry-Windows-Build
-        path: desktop/build/libs/
+        name: Mindustry-Windows-EXE
+        path: dist/
